@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1000" role="img" aria-labelledby="title description">
+  <title id="title">Temporary featured artwork</title>
+  <desc id="description">A soft pink and wine-colored abstract floral composition.</desc>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#f8e9eb"/>
+      <stop offset="1" stop-color="#dfaebc"/>
+    </linearGradient>
+    <linearGradient id="vase" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#873e59"/>
+      <stop offset="1" stop-color="#4a1f31"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="1000" fill="url(#paper)"/>
+  <circle cx="940" cy="210" r="130" fill="#fff5f5" opacity=".8"/>
+  <path d="M0 780c190-90 340-88 520 0s350 96 680-30v250H0z" fill="#edcbd3"/>
+  <path d="M590 690c-35 90-35 170-9 240h174c26-70 26-150-9-240z" fill="url(#vase)"/>
+  <path d="M624 700c-30-95-107-155-196-174M682 704c5-123 68-196 161-232M651 701c-15-151-12-265 32-360M662 703c73-88 126-119 220-123" fill="none" stroke="#6b3048" stroke-linecap="round" stroke-width="12"/>
+  <g fill="#a95470">
+    <ellipse cx="432" cy="516" rx="38" ry="76" transform="rotate(-48 432 516)"/>
+    <ellipse cx="478" cy="548" rx="38" ry="76" transform="rotate(42 478 548)"/>
+    <ellipse cx="865" cy="447" rx="36" ry="72" transform="rotate(48 865 447)"/>
+    <ellipse cx="811" cy="480" rx="36" ry="72" transform="rotate(-42 811 480)"/>
+    <ellipse cx="682" cy="322" rx="34" ry="68"/>
+    <ellipse cx="642" cy="362" rx="34" ry="68" transform="rotate(-62 642 362)"/>
+    <ellipse cx="722" cy="362" rx="34" ry="68" transform="rotate(62 722 362)"/>
+    <ellipse cx="671" cy="398" rx="31" ry="62" transform="rotate(-35 671 398)"/>
+    <ellipse cx="699" cy="398" rx="31" ry="62" transform="rotate(35 699 398)"/>
+  </g>
+  <g fill="#f3c7d0">
+    <circle cx="450" cy="532" r="18"/>
+    <circle cx="840" cy="464" r="18"/>
+    <circle cx="682" cy="360" r="17"/>
+  </g>
+  <text x="72" y="105" fill="#722f49" font-family="Georgia,serif" font-size="25" letter-spacing="8">ART STUDY 01</text>
+  <path d="M72 126h185" stroke="#9c5d72" stroke-width="2"/>
+  <text x="72" y="914" fill="#67273f" font-family="Georgia,serif" font-size="47" font-style="italic">Petals in Wine</text>
+</svg>
