@@ -1,3 +1,6 @@
+import { cmsEnabled, loadCmsContent, publishCmsContent } from "../cms/client.js";
+import { createThreeViewer } from "../three/viewer.js";
+
 /* ARTZIII Portfolio Home Page
    Data lives in ONE SQLite database (artziii.sqlite):
    - Static hosting: Save stores it in your browser; "Download artziii.sqlite" and put it beside index.html to publish.
@@ -305,6 +308,15 @@ async function commitSave() {
   if (PREVIEW) return;
   if (sqldb) { writeStateRow(); await persistSqlite(); }
   else { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* ignore */ } setStatus("Saved in this browser"); }
+  if (cmsEnabled) {
+    try {
+      await publishCmsContent(state, localStorage.getItem(KEY_KEY) || "");
+      setStatus("Saved locally and published to CMS");
+    } catch (err) {
+      console.error("Could not publish portfolio content to the CMS:", err);
+      setStatus(`Saved locally; CMS publish failed: ${err.message}`);
+    }
+  }
   setDirty(false);
   syncPreview();
 }
@@ -715,23 +727,21 @@ async function mountFeaturedModel(gallery, item, box) {
   try {
     const file = item.src === "idb" ? getBlobSync(featuredBlobKey(gallery, item)) : null;
     const buffer = file ? await file.arrayBuffer() : await (await fetch(item.src)).arrayBuffer();
-    const ext = extOf(item.fileName || item.src), THREE = await import("three");
-    let object;
-    if (ext === "stl") {
-      const { STLLoader } = await import("three/addons/loaders/STLLoader.js");
-      const geometry = new STLLoader().parse(buffer); geometry.computeVertexNormals();
-      object = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: new THREE.Color(accent()).lerp(new THREE.Color("#fff"), .3), roughness: .45, metalness: .1 }));
-    } else if (ext === "3mf") {
-      const { ThreeMFLoader } = await import("three/addons/loaders/3MFLoader.js");
-      object = new ThreeMFLoader().parse(buffer);
-    } else {
-      const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
-      object = (await new GLTFLoader().parseAsync(buffer, "")).scene;
+    const ext = extOf(item.fileName || item.src);
+    if (!box.isConnected || featuredModelTokens.get(gallery.id) !== token) return;
+    const viewer = await createThreeViewer(
+      box,
+      buffer,
+      ext,
+      accent(),
+      () => box.isConnected && featuredModelTokens.get(gallery.id) === token,
+    );
+    if (!viewer) return;
+    if (!box.isConnected || featuredModelTokens.get(gallery.id) !== token) {
+      viewer.dispose();
+      return;
     }
-    if (!box.isConnected || featuredModelTokens.get(gallery.id) !== token) return;
-    const { OrbitControls } = await import("three/addons/controls/OrbitControls.js");
-    if (!box.isConnected || featuredModelTokens.get(gallery.id) !== token) return;
-    featuredViewers.set(gallery.id, buildViewer(THREE, OrbitControls, box, object, ext));
+    featuredViewers.set(gallery.id, viewer);
   } catch (err) {
     if (!box.isConnected || featuredModelTokens.get(gallery.id) !== token) return;
     console.error("Featured 3D artwork:", err);
@@ -1722,45 +1732,21 @@ async function mountModel() {
   try {
     const buf = state.model === "idb" ? await getBlobSync("model")?.arrayBuffer() : await (await fetch(state.model)).arrayBuffer();
     if (!buf) throw 0;
-    const THREE = await import("three"), { OrbitControls } = await import("three/addons/controls/OrbitControls.js"), ext = state.modelExt;
-    let obj;
-    if (ext === "stl") {
-      const { STLLoader } = await import("three/addons/loaders/STLLoader.js");
-      const g = new STLLoader().parse(buf); g.computeVertexNormals();
-      obj = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: new THREE.Color(accent()).lerp(new THREE.Color("#fff"), .3), roughness: .45, metalness: .1 }));
-    } else if (ext === "3mf") {
-      const { ThreeMFLoader } = await import("three/addons/loaders/3MFLoader.js"); obj = new ThreeMFLoader().parse(buf);
-    } else {
-      const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js"); obj = (await new GLTFLoader().parseAsync(buf, "")).scene;
-    }
+    const ext = state.modelExt;
     if (viewerKey !== key) return;
-    viewer = buildViewer(THREE, OrbitControls, box, obj, ext);
+    const nextViewer = await createThreeViewer(box, buf, ext, accent(), () => viewerKey === key);
+    if (!nextViewer) return;
+    if (viewerKey !== key) {
+      nextViewer.dispose();
+      return;
+    }
+    viewer = nextViewer;
   } catch {
     if (viewerKey !== key) return;
     box.replaceChildren(el("span", { className: "msg", textContent: "Couldn't load this model. Use a .glb, .gltf, .stl or .3mf file." }));
     if (state.model === "idb" && !getBlobSync("model")) viewerKey = "";   // the file may simply not have arrived yet, so allow a retry
   }
 }
-function buildViewer(THREE, Orbit, box, obj, ext) {
-  box.replaceChildren();
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.domElement.style.cssText = "width:100%;height:100%;display:block"; box.append(renderer.domElement);
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, .1, 100); cam.position.set(0, .5, 4.6);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x886677, 1.2));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.position.set(3, 5, 4); scene.add(sun);
-  const pivot = new THREE.Group(); pivot.add(obj); scene.add(pivot);
-  if (ext === "stl" || ext === "3mf") obj.rotation.x = -Math.PI / 2;
-  pivot.updateMatrixWorld(true);
-  const bb = new THREE.Box3().setFromObject(obj), size = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
-  obj.position.sub(c); pivot.scale.setScalar(2.2 / (Math.max(size.x, size.y, size.z) || 1));
-  const controls = new Orbit(cam, renderer.domElement);
-  Object.assign(controls, { enableDamping: true, enablePan: false, enableZoom: false, autoRotate: true, autoRotateSpeed: 1.6 });
-  const fit = () => { const w = box.clientWidth || 1, h = box.clientHeight || 1; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
-  const ro = new ResizeObserver(fit); ro.observe(box); fit();
-  let raf; const loop = () => { raf = requestAnimationFrame(loop); controls.update(); renderer.render(scene, cam); }; loop();
-  return { dispose() { cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); renderer.dispose(); } };
-}
-
 const particles = (() => {
   const cv = $("#bg"), ctx = cv.getContext("2d"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let w = 0, h = 0, list = []; const api = { color: "#ecd9ab" };
@@ -1816,7 +1802,17 @@ async function boot() {
     sqldb = bytes ? new SQL.Database(bytes) : new SQL.Database();
     initSqliteSchema();
     const stored = readStateRow();
-    state = withStateDefaults(stored || readLocalFallback());
+    let initialContent = stored || readLocalFallback();
+    if (cmsEnabled) {
+      try {
+        const cmsContent = await loadCmsContent();
+        if (cmsContent) initialContent = cmsContent;
+      } catch (err) {
+        console.error("Could not load portfolio content from the CMS:", err);
+        setStatus(`CMS load failed: ${err.message}`);
+      }
+    }
+    state = withStateDefaults(initialContent);
     serverPending = serverMode && source === "local";   // the server is empty: the first Save uploads this browser's data
     // Nothing is written here on purpose: visitors must never create a local copy that hides the published file.
   } catch {
