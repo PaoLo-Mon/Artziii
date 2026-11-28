@@ -359,6 +359,11 @@ body.editing .soc-add { display: grid; }
 .projects-grid[data-layout="grid"] .project-gallery { grid-template-columns: 1fr; }
 .projects-grid[data-layout="minimal"] { max-width: 860px; margin-inline: auto; gap: 12px; }
 .projects-grid[data-layout="minimal"] .project-card { border-radius: 8px; box-shadow: none; }
+.project-cta { padding: 72px 20px; background: linear-gradient(135deg, var(--deep), var(--accent)); color: #fff; text-align: center; }
+.project-cta-inner { max-width: 720px; margin-inline: auto; }
+.project-cta-kicker { margin-bottom: 10px; font-size: .68rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; opacity: .75; }
+.project-cta h2 { font-family: var(--display); font-size: clamp(2rem, 6vw, 4rem); font-weight: 500; }
+.project-cta p:not(.project-cta-kicker) { margin: 14px auto 24px; max-width: 560px; line-height: 1.7; opacity: .82; }
 .portfolio-empty { grid-column: 1 / -1; padding: 25px; border: 1px dashed rgba(112,38,61,.26); border-radius: 18px; color: #896f78; font-family: var(--display); font-style: italic; text-align: center; }
 
 @keyframes arise { from { opacity: 0; transform: translateY(30px); } }
@@ -628,13 +633,16 @@ html.is-preview .intro, html.is-preview .arch-wrap, html.is-preview .behind, htm
 }
 @media (max-width: 700px) {
   .admin-card { display: flex; flex-direction: column; }
-  .admin-head { padding: 12px 14px; }
-  .tabs { display: flex; flex: none; flex-direction: column; flex-wrap: nowrap; gap: 7px; max-height: 190px; overflow-y: auto; overflow-x: hidden; padding: 8px; border-right: 0; border-bottom: 1px solid var(--bg2); }
-  .tab-group { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
-  .tab-group-label { display: block; grid-column: 1 / -1; margin: 0 0 2px; }
-  .tabs button { min-width: 0; padding: 8px 5px; text-align: center; font-size: .7rem; white-space: normal; }
-  .tab-group:last-child button { grid-column: 1 / -1; }
-  .admin-body { min-height: 0; padding: 14px 14px 90px; }
+  .admin-head { padding: 10px 12px; position: sticky; top: 0; z-index: 3; }
+  .admin-head h2 { font-size: 1.05rem; }
+  .admin-head .row { gap: 5px; }
+  .admin-head .note { display: none; }
+  .admin-head .btn { padding: 8px 10px; }
+  .tabs { display: block; flex: none; max-height: 52px; overflow-x: auto; overflow-y: hidden; white-space: nowrap; padding: 6px 8px; border-right: 0; border-bottom: 1px solid var(--bg2); }
+  .tab-group { display: inline-flex; gap: 3px; width: auto; margin-right: 6px; }
+  .tab-group-label { display: none; }
+  .tabs button { display: inline-block; min-width: auto; padding: 8px 9px; text-align: center; font-size: .68rem; white-space: nowrap; }
+  .admin-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 14px calc(90px + env(safe-area-inset-bottom)); }
   .featured-layout-controls { grid-template-columns: 1fr; }
   .featured-admin-item { grid-template-columns: 64px minmax(0, 1fr); gap: 8px; padding: 8px; }
   .featured-admin-thumb { width: 64px; height: 64px; }

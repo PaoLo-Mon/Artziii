@@ -79,7 +79,7 @@
     </section>
 
     <section class="model-block">
-      <h3 class="label">3D ME</h3>
+      <h3 class="label" id="modelLabel">3D ME</h3>
       <div class="orbit" id="orbit"><div class="model-circle" id="model"></div></div>
     </section>
 
@@ -131,6 +131,15 @@
       <p>Ideas, process, and the details that make each piece.</p>
     </header>
     <div class="projects-grid" id="projectsGrid"></div>
+  </div>
+</section>
+
+<section class="project-cta" id="projectCta" aria-labelledby="projectCtaTitle" hidden>
+  <div class="project-cta-inner">
+    <p class="project-cta-kicker">Start a conversation</p>
+    <h2 id="projectCtaTitle">Let's create something memorable.</h2>
+    <p id="projectCtaText">Have a project in mind? Tell me about your idea.</p>
+    <button class="gold-btn" id="projectCtaButton" type="button">Commission or collaborate</button>
   </div>
 </section>
 
@@ -298,9 +307,11 @@
       </fieldset>
       <fieldset data-tab="layout"><legend>3D model: shape and place</legend>
         <div class="shapes" data-shapes="modelShape"></div>
+        <label>3D label <input data-key="modelLabel" placeholder="3D ME"></label>
         <label>Move left / right <input type="range" min="-30" max="60" data-set="modelX"></label>
         <label>Move up / down <input type="range" min="-40" max="20" data-set="modelY"></label>
         <label>Size <input type="range" min="50" max="160" data-set="modelS"></label>
+        <div class="row"><button class="btn small ghost" id="modelReset" type="button">Reset 3D model position</button></div>
       </fieldset>
       <fieldset data-tab="layout"><legend>Text blocks &amp; Explore button</legend>
         <label>Name: left / right <input type="range" min="-20" max="30" data-set="nameX"></label>
@@ -448,7 +459,7 @@
       <fieldset data-tab="about">
         <legend>Resume generator</legend>
         <p class="note">Generate a starter resume from your personal information, education, and achievements. Then edit the draft below; it will appear in About Me and can be downloaded as a text file.</p>
-        <div class="row"><button class="btn small" id="generateResume" type="button">Generate resume draft</button></div>
+        <div class="row"><button class="btn small" id="generateResume" type="button">Generate resume draft</button><button class="btn small ghost" id="downloadResumeBtn" type="button" disabled>Download resume</button></div>
         <label>Editable resume draft <textarea data-resume-draft rows="12" placeholder="Your generated resume will appear here. You can edit it freely."></textarea></label>
         <div class="field"><b>CV file</b>
           <div class="ctl"><input type="file" id="cvUpload" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><button class="btn small ghost" id="clearCv" type="button">Remove CV</button></div>
@@ -510,6 +521,12 @@
         <label>Where requests are sent (your email) <input data-key="chatEmail" type="email" placeholder="you@example.com"></label>
         <label>Greeting <input data-key="chatGreeting"></label>
         <label>Project categories (separate with commas) <input data-key="chatTypes"></label>
+      </fieldset>
+      <fieldset data-tab="contact">
+        <legend>Project call to action</legend>
+        <label>Title <input data-key="ctaTitle"></label>
+        <label>Description <textarea data-key="ctaText" rows="3"></textarea></label>
+        <label>Button text <input data-key="ctaButton"></label>
       </fieldset>
       <fieldset data-tab="contact">
         <legend>Extra direct links</legend>

@@ -74,6 +74,7 @@ const DEFAULTS = () => ({
   theme: "maroon", customColor: "#b8654a",
   brand: "ARTZIII", ...BRAND_DEFAULTS,
   name: "Name Here", role: "Graphics Artist", tip: "Return Home",
+  modelLabel: "3D ME",
   logo: "", image: "", imageRev: 0, imageFit: "cover", imagePop: false, imageBg: "arch", imageZoom: 100, imageX: 0, imageY: 0,
   imageShape: "arch", modelShape: "circle", ...LAYOUT_DEFAULTS,
   model: "", modelExt: "", modelName: "", modelRev: 0,
@@ -81,6 +82,7 @@ const DEFAULTS = () => ({
   infoItems: [], socials: [], showInfo: true, infoToggle: true, infoOpen: true, showSocials: true,
   combinedLabel: "Commission & Collaboration", commOpen: true, collabOpen: true,
   chatEmail: "", chatGreeting: "Let's work together on something memorable.", chatTypes: "Logo design, Illustration, 3D model, Collaboration, Other", chatLinks: [],
+  ctaTitle: "Let's create something memorable.", ctaText: "Have a project in mind? Tell me about your idea.", ctaButton: "Commission or collaborate",
   boardTitle: "Featured Works", boardHint: "View my works", boardBg: "#2a0f16", boardOpacity: 94, boardDim: 70, boardW: 960, boardH: 600, boardItems: [],
   featuredGalleries: [{
     id: "featured-main", title: "Featured Art", width: 100, height: 380, x: 0, y: 0,
@@ -449,6 +451,7 @@ $("#drawerHome").onclick = e => { e.preventDefault(); goHome(); };
 function render() {
   updateSmartTheme();
   $("#brand").textContent = state.brand;
+  $("#modelLabel").textContent = state.modelLabel || "3D ME";
   $("#name").textContent = state.name || "Name Here";
   $("#role").textContent = state.role;
   $("#userCss").textContent = new URLSearchParams(location.search).has("nocss") ? "" : state.customCss;
@@ -631,8 +634,7 @@ function renderAboutSection() {
 
   const resume = el("article", { className: "resume-card" },
     el("div", { className: "resume-card-head" },
-      el("div", {}, el("p", { className: "portfolio-kicker", textContent: "Resume" }), el("h3", { textContent: "Experience at a glance" })),
-      el("button", { className: "portfolio-link", type: "button", textContent: "Download resume", disabled: !state.resumeDraft, onclick: downloadResume })
+      el("div", {}, el("p", { className: "portfolio-kicker", textContent: "Resume" }), el("h3", { textContent: "Experience at a glance" }))
     )
   );
   if (state.resumeDraft) resume.append(el("pre", { className: "resume-preview", textContent: state.resumeDraft }));
@@ -699,6 +701,11 @@ function renderProjectsSection() {
     return card;
   }));
   if (!host.childElementCount) host.append(el("p", { className: "portfolio-empty", textContent: "Your projects will appear here when you add them in Admin." }));
+  const cta = $("#projectCta");
+  cta.hidden = !(state.ctaTitle || state.ctaText || state.ctaButton);
+  $("#projectCtaTitle").textContent = state.ctaTitle || "Let's create something memorable.";
+  $("#projectCtaText").textContent = state.ctaText || "";
+  $("#projectCtaButton").textContent = state.ctaButton || "Commission or collaborate";
 }
 function downloadResume() {
   if (!state.resumeDraft) return;
@@ -963,6 +970,7 @@ $("#cCopy").onclick = async () => {
 $("#btnMenu").onclick = () => toggle("#drawer", false);
 $$("[data-close]").forEach(b => b.onclick = () => toggle("#" + b.dataset.close, true));
 $("#openContact").onclick = e => { e.preventDefault(); toggle("#drawer", true); openChat("commission"); };
+$("#projectCtaButton").onclick = () => openChat("commission");
 $("#drawerLogout").onclick = () => { logout(); toggle("#drawer", true); showSplash(); };
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
@@ -1093,6 +1101,7 @@ function renderAdmin() {
   });
   $("#imgReset").onclick = () => { Object.assign(state, { imageZoom: 100, imageX: 0, imageY: 0 }); markChanged(); applyVisuals(); renderAdmin(); };
   $("#layReset").onclick = () => { Object.assign(state, LAYOUT_DEFAULTS); markChanged(); applyVisuals(); renderAdmin(); };
+  $("#modelReset").onclick = () => { Object.assign(state, { modelX: 0, modelY: 0, modelS: 100 }); markChanged(); applyVisuals(); renderAdmin(); };
   $("#brandReset").onclick = () => { Object.assign(state, BRAND_DEFAULTS); markChanged(); applyVisuals(); renderAdmin(); };
   $("#resetBoardSize").onclick = () => { Object.assign(state, { boardW: 960, boardH: 600 }); markChanged(); applyVisuals(); renderAdmin(); };
   $("#addFeaturedCarousel").onclick = () => {
@@ -1211,6 +1220,9 @@ function renderAboutAdmin() {
   bio.oninput = () => { state.aboutBio = bio.value; markChanged(); renderAboutSection(); };
   draft.value = state.resumeDraft || "";
   draft.oninput = () => { state.resumeDraft = draft.value; markChanged(); renderAboutSection(); };
+  const downloadResumeBtn = $("#downloadResumeBtn");
+  downloadResumeBtn.disabled = !state.resumeDraft;
+  downloadResumeBtn.onclick = downloadResume;
   $$("[data-personal]").forEach(input => {
     const key = input.dataset.personal;
     input.value = state.personalInfo?.[key] || "";

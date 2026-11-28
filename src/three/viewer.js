@@ -60,10 +60,22 @@ function buildViewer(THREE, Orbit, box, object, ext) {
   Object.assign(controls, {
     enableDamping: true,
     enablePan: false,
-    enableZoom: false,
-    autoRotate: true,
-    autoRotateSpeed: 1.6,
+    enableZoom: true,
+    autoRotate: false,
   });
+  const originalCameraPosition = camera.position.clone();
+  let resetTimer = 0;
+  const resetView = () => {
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => {
+      camera.position.copy(originalCameraPosition);
+      controls.target.set(0, 0, 0);
+      camera.zoom = 1;
+      camera.updateProjectionMatrix();
+      controls.update();
+    }, 220);
+  };
+  controls.addEventListener("end", resetView);
 
   const fit = () => {
     const width = box.clientWidth || 1;
@@ -87,6 +99,7 @@ function buildViewer(THREE, Orbit, box, object, ext) {
   return {
     dispose() {
       cancelAnimationFrame(animationFrame);
+      clearTimeout(resetTimer);
       resizeObserver.disconnect();
       controls.dispose();
       renderer.dispose();
