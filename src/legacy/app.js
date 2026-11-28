@@ -1,4 +1,4 @@
-import { cmsEnabled, loadCmsContent, publishCmsContent } from "../cms/client.js";
+import { cmsEnabled, sanityEnabled, loadCmsContent, publishCmsContent } from "../cms/client.js";
 import { createThreeViewer } from "../three/viewer.js";
 
 /* ARTZIII Portfolio Home Page
@@ -8,6 +8,7 @@ import { createThreeViewer } from "../three/viewer.js";
 const REQUIRE_PASSWORD = false;
 const STORAGE_KEY = "artziii-home-v1", PW_KEY = "artziii-admin-pw", MODE_KEY = "artziii-mode", KEY_KEY = "artziii-server-key", SQLITE_B64_KEY = "artziii-sqlite-db", FEATURED_LIKES_KEY = "artziii-featured-likes";
 const API = "/api";
+const SANITY_STUDIO_URL = import.meta.env.VITE_SANITY_STUDIO_URL?.trim() || (import.meta.env.DEV ? "http://localhost:3333" : "");
 const PREVIEW = new URLSearchParams(location.search).has("preview");
 if (PREVIEW) document.documentElement.classList.add("is-preview");
 
@@ -1006,6 +1007,14 @@ async function setPw(pw) { const salt = uid() + uid(); localStorage.setItem(PW_K
 
 let unlocked = false, idleTimer, currentTab = "content";
 function requestAdmin() {
+  if (sanityEnabled) {
+    if (!SANITY_STUDIO_URL) {
+      alert("Set VITE_SANITY_STUDIO_URL to open the Sanity Studio.");
+      return;
+    }
+    window.open(SANITY_STUDIO_URL, "_blank", "noopener,noreferrer");
+    return;
+  }
   toggle("#drawer", true);
   if (unlocked || !REQUIRE_PASSWORD) return openAdmin();
   const has = !!getPw();
@@ -1028,14 +1037,35 @@ $("#gateForm").onsubmit = async e => {
   $("#gatePw").value = ""; toggle("#gate", true); openAdmin();
 };
 $$("[data-close=gate]").forEach(b => b.onclick = () => { $("#gatePw").value = $("#gatePw2").value = ""; });
-$("#openAdmin").onclick = e => { e.preventDefault(); requestAdmin(); };
+const adminLink = $("#openAdmin");
+adminLink.onclick = e => {
+  e.preventDefault();
+  if (sanityEnabled) {
+    if (SANITY_STUDIO_URL) window.open(SANITY_STUDIO_URL, "_blank", "noopener,noreferrer");
+    else alert("Set VITE_SANITY_STUDIO_URL to open the Sanity Studio.");
+    return;
+  }
+  requestAdmin();
+};
 $("#savePw").onclick = async () => {
   const a = $("#newPw").value, b = $("#newPw2").value, msg = $("#pwMsg");
   if (a.length < 6) return msg.textContent = "Use at least 6 characters.";
   if (a !== b) return msg.textContent = "The passwords don't match.";
   await setPw(a); $("#newPw").value = $("#newPw2").value = ""; msg.textContent = "Password changed.";
 };
-if (!REQUIRE_PASSWORD) $("#openAdmin").hidden = false;
+if (sanityEnabled) {
+  if (SANITY_STUDIO_URL) {
+    adminLink.href = SANITY_STUDIO_URL;
+    adminLink.target = "_blank";
+    adminLink.rel = "noopener noreferrer";
+    adminLink.textContent = "Open Sanity Studio";
+    adminLink.hidden = false;
+  } else {
+    adminLink.hidden = true;
+  }
+} else if (!REQUIRE_PASSWORD) {
+  adminLink.hidden = false;
+}
 
 const logo = $("#logo"); let hold;
 logo.onpointerdown = e => { if (!PREVIEW && e.button <= 0) { clearTimeout(hold); hold = setTimeout(requestAdmin, 5000); } };
