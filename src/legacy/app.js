@@ -833,14 +833,24 @@ function renderSwatches(box) {
   box.append(el("button", { className: "swatch custom" + (state.theme === "custom" ? " active" : ""), type: "button", title: "Custom color" }, picker));
 }
 
+const systemColorScheme = window.matchMedia("(prefers-color-scheme: dark)");
+let selectedMode = "system";
 function applyMode(m, quiet) {
-  if (!["light", "dark", "warm", "cool"].includes(m)) m = "dark";
-  document.documentElement.dataset.mode = m;
+  if (!["system", "light", "dark", "warm", "cool"].includes(m)) m = "system";
+  selectedMode = m;
+  const resolvedMode = m === "system" ? (systemColorScheme.matches ? "dark" : "light") : m;
+  document.documentElement.dataset.mode = resolvedMode;
+  document.documentElement.style.colorScheme = resolvedMode === "dark" ? "dark" : "light";
   updateSmartTheme();
   if (!quiet) { try { localStorage.setItem(MODE_KEY, m); } catch { /* ignore */ } syncPreview(); }
   $$("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
 }
 $$("#modes button").forEach(b => b.onclick = () => applyMode(b.dataset.m));
+systemColorScheme.addEventListener("change", () => {
+  if (selectedMode !== "system") return;
+  applyMode("system", true);
+  syncPreview();
+});
 
 /* ================= Search ================= */
 const S = $("#search"), SB = $("#searchBox");
@@ -1796,7 +1806,7 @@ async function fetchBytes(url) {
 }
 
 async function boot() {
-  applyMode((() => { try { return localStorage.getItem(MODE_KEY); } catch { return null; } })() || "dark", true);
+  applyMode((() => { try { return localStorage.getItem(MODE_KEY); } catch { return null; } })() || "system", true);
 
   if (PREVIEW) { parent.postMessage({ type: "ready" }, "*"); return; }   // the editor will send the content
 

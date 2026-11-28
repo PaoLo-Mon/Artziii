@@ -402,7 +402,7 @@ body.editing .soc-add { display: grid; }
 .drawer-logo { display: flex; align-items: center; gap: 12px; font-family: var(--brand-font); font-weight: var(--brand-weight); letter-spacing: .2em; color: var(--ink); margin-bottom: 6px; }
 .drawer-logo .mini { width: 44px; height: 44px; border-radius: 50%; background: var(--bg3); color: #fff; display: grid; place-items: center; overflow: hidden; font-weight: 700; border: 2px solid var(--gold); flex: none; }
 .prefs { margin-top: auto; display: grid; gap: 12px; font-size: .72rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; }
-.modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .modes button { display: grid; justify-items: center; gap: 6px; padding: 10px 2px; border-radius: 12px; border: 1px solid var(--bg3); background: #fff; color: var(--ink); font-size: .66rem; letter-spacing: .04em; text-transform: none; transition: background .3s, color .3s, transform .3s var(--ease); }
 .modes button:hover { transform: translateY(-2px); }
 .modes svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
