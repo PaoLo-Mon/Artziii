@@ -107,6 +107,10 @@ const DEFAULTS = () => ({
 });
 function withStateDefaults(saved) {
   const defaults = DEFAULTS(), incoming = saved || {}, merged = { ...defaults, ...incoming };
+  for (const key of ["spotifyList", "infoItems", "socials", "chatLinks", "boardItems", "fonts", "lines", "ticker"]) {
+    if (!Array.isArray(incoming[key])) merged[key] = defaults[key];
+  }
+  merged.chatTypes = typeof incoming.chatTypes === "string" ? incoming.chatTypes : defaults.chatTypes;
   if (!Array.isArray(incoming.featuredGalleries)) {
     const gallery = defaults.featuredGalleries[0], oldItems = incoming.featuredItems;
     gallery.items = Array.isArray(oldItems) ? oldItems.map(item => ({
